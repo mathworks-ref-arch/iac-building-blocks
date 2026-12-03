@@ -1,7 +1,6 @@
 # Copyright 2026 The MathWorks, Inc.
 """Tests for publish.py with stubbed AWS clients (no AWS calls)."""
 import itertools
-import json
 import os
 import tempfile
 import unittest
@@ -73,24 +72,6 @@ class PublishTestCase(unittest.TestCase):
                 'SnapshotId': snap, 'CreateVolumePermission': {'Add': [{'Group': 'all'}]}})
 
 
-class TestMockMode(unittest.TestCase):
-
-    def test_bare_region_map_with_placeholders(self):
-        with tempfile.NamedTemporaryFile('r', suffix='.out') as out, \
-                mock.patch.dict(os.environ, {'GITHUB_OUTPUT': out.name}):
-            publish.main(['--ami-id', SRC_AMI, '--src-region', SRC_REGION,
-                          '--dest-regions', 'us-east-1, eu-west-1', '--version', 'R2026b',
-                          '--refarch-type', 'matlab-linux', '--test-mode'])
-            lines = dict(line.rstrip('\n').split('=', 1) for line in out.readlines())
-        region_map = json.loads(lines['region_map_json'])
-        self.assertNotIn('RegionMap', region_map)
-        self.assertEqual(len(region_map), len(publish.TEMPLATE_REGIONS))
-        self.assertEqual(region_map['us-east-1'], {'AMI': SRC_AMI})
-        self.assertEqual(region_map['eu-west-1'], {'AMI': 'ami-test-eu-west-1'})
-        self.assertEqual(region_map['us-west-2'], {'AMI': publish.PLACEHOLDER})
-        self.assertEqual(json.loads(lines['copies_json']), [])
-
-
 class TestCopy(PublishTestCase):
 
     def test_same_account_uses_source_in_source_region(self):
@@ -103,6 +84,7 @@ class TestCopy(PublishTestCase):
         self.assertEqual(region_map['us-east-1'], {'AMI': SRC_AMI})
         self.assertEqual(region_map['eu-west-1'], {'AMI': 'ami-0new'})
         self.assertEqual(region_map['ap-east-1'], {'AMI': publish.PLACEHOLDER})
+        self.assertEqual(set(region_map), set(publish.TEMPLATE_REGIONS))
         self.assertEqual([c['state'] for c in copies], ['source', 'created'])
 
     def test_cross_account_copies_source_region_too(self):

@@ -11,7 +11,7 @@ This action handles the final documentation assembly prior to a GitHub Release. 
 2. **Template Rendering:**
 * Compiles the top-level repository README outlining all available releases.
 * Generates version-specific READMEs containing dynamic S3 launch links.
-* Filters the internal AWS IAM provisioning policies to strip out highly-privileged actions (e.g., `iam:CreateRole`), generating a safe "restricted" policy document for consumers.
+* Filters the repository's AWS IAM provisioning policy to strip out highly-privileged actions (e.g., `iam:CreateRole`), generating a safe "restricted" policy document for consumers.
 
 
 3. **Repository Structuring:** Writes the fully rendered documentation and flattened artifacts into a staging directory matching the target repository's structure.

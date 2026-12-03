@@ -9,16 +9,6 @@ import utils
 import json
 from datetime import datetime
 
-ADMIN_LEVEL_ACTIONS = [
-    "iam:AttachRolePolicy",
-    "iam:CreateRole",
-    "iam:DeleteRole",
-    "iam:DeleteRolePolicy",
-    "iam:DetachRolePolicy",
-    "iam:PutRolePolicy",
-    "iam:TagRole",
-]
-
 def process_readme(template_env, releases_data, dual_repo_url, readme_path):
     """
     Loads the README template and renders it with release data.
@@ -38,6 +28,16 @@ def process_permissions(template_env, permissions_data, permissions_readme_path)
     if not permissions_data:
         return None
 
+    # Removed from the provisioning policy for the Pass Role Workflow, where the admin creates the roles.
+    ADMIN_LEVEL_ACTIONS = [
+        "iam:AttachRolePolicy",
+        "iam:CreateRole",
+        "iam:DeleteRole",
+        "iam:DeleteRolePolicy",
+        "iam:DetachRolePolicy",
+        "iam:PutRolePolicy",
+        "iam:TagRole",
+    ]
     restricted_provisioning_policy = utils.remove_actions_from_policy(
         permissions_data['provisioning_policy'],
         ADMIN_LEVEL_ACTIONS

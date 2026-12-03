@@ -152,7 +152,6 @@ jobs:
           target_ami_regions: ${{ vars.TARGET_REGIONS }}
           matlab_version: ${{ inputs.matlab_version }}
           refarch_type: ${{ inputs.refarch_type }}
-          test_mode: false
           make_public: ${{ env.DRY_RUN == 'false' }}
           python_version: ${{ vars.PYTHON_VERSION || '3.11' }}
 
@@ -218,43 +217,3 @@ jobs:
           for copy in json.loads(os.environ["COPIES_JSON"]):
               print(f"| {copy['region']} | {copy['ami_id']} | {copy['state']} |")
           EOF
-
-      - name: Remove Test Copies
-        if: success() && env.DRY_RUN == 'true'
-        uses: mathworks-ref-arch/iac-building-blocks/.github/actions/publish-ami/cleanup@experimental
-        with:
-          regions: ${{ vars.TARGET_REGIONS }}
-          python_version: ${{ vars.PYTHON_VERSION || '3.11' }}
-
-  # The copies exist now, so the release account no longer needs the source AMI.
-  # After a failed release the share stays, for the re-run.
-  unshare:
-    name: "${{ inputs.matlab_version }}: Stop sharing the AMI with the release account"
-    needs: release
-    runs-on: ubuntu-latest
-    permissions:
-      id-token: write
-      contents: read
-    steps:
-      - name: Configure AWS Credentials
-        uses: aws-actions/configure-aws-credentials@v6
-        with:
-          role-to-assume: ${{ secrets.AWS_BUILD_ROLE }}
-          aws-region: ${{ inputs.source_region }}
-
-      - name: Unshare AMI
-        env:
-          AMI_ID: ${{ inputs.ami_id }}
-          RELEASE_ROLE: ${{ secrets.AWS_RELEASE_ROLE }}
-        run: |
-          RELEASE_ACCOUNT=$(echo "$RELEASE_ROLE" | cut -d: -f5)
-          BUILD_ACCOUNT=$(aws sts get-caller-identity --query Account --output text)
-          if [ "$RELEASE_ACCOUNT" == "$BUILD_ACCOUNT" ]; then
-            echo "The release role is in the build account. Nothing to unshare."
-            exit 0
-          fi
-          aws ec2 modify-image-attribute --image-id "$AMI_ID" --launch-permission "Remove=[{UserId=$RELEASE_ACCOUNT}]"
-          for SNAPSHOT_ID in $(aws ec2 describe-images --image-ids "$AMI_ID" --query 'Images[0].BlockDeviceMappings[].Ebs.SnapshotId' --output text); do
-            aws ec2 modify-snapshot-attribute --snapshot-id "$SNAPSHOT_ID" --attribute createVolumePermission --operation-type remove --user-ids "$RELEASE_ACCOUNT"
-          done
-          echo "Stopped sharing $AMI_ID and its snapshots with the release account."

@@ -1,0 +1,26 @@
+# Copyright 2026 The MathWorks, Inc.
+
+name: Publish Release Template Action Tests
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - '.github/actions/publish-release-template/**'
+      - '.github/workflows/test-publish-release-template.yml'
+      - '.github/workflows/lambda-test-template.yml'
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/actions/publish-release-template/**'
+      - '.github/workflows/test-publish-release-template.yml'
+      - '.github/workflows/lambda-test-template.yml'
+jobs:
+  test:
+    uses: ./.github/workflows/lambda-test-template.yml
+    with:
+      lambda_name: 'publish-release-template'
+      working_directory: '.github/actions/publish-release-template/'
+      test_file: 'test_*.py'

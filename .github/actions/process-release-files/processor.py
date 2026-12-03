@@ -71,7 +71,6 @@ def main():
             template_env                    = template_env,
             target_versions                 = target_versions,
             artifact_dir                    = ARTIFACT_DIR,
-            template_file_name              = args.template_file_name,
             release_readme_template_path    = "README.md"
         )
     except Exception as e:

@@ -2,14 +2,15 @@
 """Render the per-release files for the released repository.
 
 For each target version, locates the built CloudFormation template and renders
-the release README from the Jinja2 template with the same data refarch-utils
-passes. Returns the rendered README plus the raw template content for each
-release so the caller can lay them out on disk.
+the release README from the Jinja2 template. Returns the rendered README plus
+the raw template content for each release so the caller can lay them out on disk.
 """
 import json
 import os
 
 COPY_AMI_SOURCE_REGION = "us-east-1"
+# Version of the copy-AMI Lambda template every product's README links to. It is
+# published separately, so it changes only when that template is republished.
 COPY_AMI_LAMBDA_VERSION = "v1/0/0"
 
 def readme_data(template, version, template_url):
@@ -48,7 +49,7 @@ def readme_data(template, version, template_url):
         "version": version,
     }
 
-def process_single_release(template_env, version, artifact_dir, template_file_name, release_readme_template_path):
+def process_single_release(template_env, version, artifact_dir, release_readme_template_path):
     """
     Processes a single release: reads the built template and renders the README.
 
@@ -82,13 +83,12 @@ def process_single_release(template_env, version, artifact_dir, template_file_na
         'cf_template_content': cft_content,
     }
 
-def process_files(template_env, target_versions, artifact_dir, template_file_name, release_readme_template_path):
+def process_files(template_env, target_versions, artifact_dir, release_readme_template_path):
     return [
         process_single_release(
             template_env,
             version,
             artifact_dir,
-            template_file_name,
             release_readme_template_path
         )
         for version in target_versions

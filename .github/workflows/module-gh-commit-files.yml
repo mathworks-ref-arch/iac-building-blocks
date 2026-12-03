@@ -95,9 +95,9 @@ jobs:
           TARGET_VERSIONS: ${{ inputs.target_versions }}
           RUN_ID: ${{ github.run_id }}
         run: |
-          # Release commits name their run; never replace files a newer run released.
+          # Release commits link their run; never replace files a newer run released.
           for VER in $(echo "$TARGET_VERSIONS" | jq -r '.[]'); do
-            LAST_RUN=$(git log -1 --format=%B -- "releases/${VER}/" | sed -n 's/.*(run \([0-9]*\)).*/\1/p' | head -1)
+            LAST_RUN=$(git log -1 --format=%B -- "releases/${VER}/" | sed -n 's|^Released by .*/actions/runs/\([0-9]*\).*|\1|p' | head -1)
             if [ -n "$LAST_RUN" ] && [ "$LAST_RUN" -gt "$RUN_ID" ]; then
               echo "::error::releases/${VER} was last released by run ${LAST_RUN}, which is newer than this run (${RUN_ID})."
               exit 1
@@ -119,9 +119,16 @@ jobs:
         shell: bash
         env:
           TARGET_VERSIONS: ${{ inputs.target_versions }}
-          RUN_ID: ${{ github.run_id }}
         run: |
-          echo "text=$(echo "$TARGET_VERSIONS" | jq -r 'join(", ")') release! (run ${RUN_ID})" >> "$GITHUB_OUTPUT"
+          # "R2026b release!", or "R2026b, R2026a and R2025b release!", then the run that released them.
+          SUBJECT=$(echo "$TARGET_VERSIONS" | jq -r 'sort | reverse | if length > 1 then (.[:-1] | join(", ")) + " and " + .[-1] else .[0] end')
+          {
+            echo "text<<EOF"
+            echo "${SUBJECT} release!"
+            echo
+            echo "Released by ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
 
       - name: Commit and Push
         uses: stefanzweifel/git-auto-commit-action@v7

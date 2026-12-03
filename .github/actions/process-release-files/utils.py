@@ -24,7 +24,7 @@ def deserialize_target_versions(target_versions_string:str ) -> List[str]:
 def removal_date(release: str, releases_supported: int):
     """
     Month and year in which a release's prebuilt artifacts are removed, given
-    how many releases are supported. Same rule as refarch-utils.
+    how many releases are supported.
     """
     year, letter = re.search(r"[Rr](\d{4})([ab])", release).groups()
     if letter == "a":
@@ -76,7 +76,6 @@ def create_release_object(releases_dir: str, target_releases: List[str], dual_re
     The rows of the top-level release table: the release folders of this
     repository (including the releases being written now) merged with those of
     the sister repository, newest first, limited to the supported releases.
-    Same table as refarch-utils renders.
     """
     names = {p.name for p in Path(releases_dir).iterdir() if p.is_dir() and not p.name.startswith(".")} if Path(releases_dir).is_dir() else set()
     names.update(target_releases)

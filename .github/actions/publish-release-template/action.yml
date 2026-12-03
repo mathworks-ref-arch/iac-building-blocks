@@ -11,10 +11,6 @@ inputs:
   key:
     description: 'Object key, e.g. R2026b/aws-matlab-template.json'
     required: true
-  acl:
-    description: 'Canned ACL for the object (e.g. public-read). Empty sets none, so the bucket policy decides who can read it'
-    required: false
-    default: ''
   region:
     description: 'Region of the bucket'
     required: false
@@ -28,9 +24,6 @@ outputs:
   template_url:
     description: 'URL of the published template, https://<bucket>.s3.amazonaws.com/<key>'
     value: ${{ steps.publish.outputs.template_url }}
-  version_id:
-    description: 'Version id of the written object, empty if the bucket is not versioned'
-    value: ${{ steps.publish.outputs.version_id }}
   result:
     description: 'created if the key was new, replaced if an existing object was overwritten'
     value: ${{ steps.publish.outputs.result }}
@@ -55,12 +48,10 @@ runs:
         INPUT_FILE: ${{ inputs.template_file }}
         INPUT_BUCKET: ${{ inputs.bucket }}
         INPUT_KEY: ${{ inputs.key }}
-        INPUT_ACL: ${{ inputs.acl }}
         INPUT_REGION: ${{ inputs.region }}
       run: |
         python ${{ github.action_path }}/publish_template.py \
           --template-file "$INPUT_FILE" \
           --bucket "$INPUT_BUCKET" \
           --key "$INPUT_KEY" \
-          --acl "$INPUT_ACL" \
           --region "$INPUT_REGION"

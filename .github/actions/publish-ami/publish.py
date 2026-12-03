@@ -8,10 +8,6 @@ as the ``region_map_json`` GitHub Actions output.
 
 When the source AMI is owned by another account, the source region is copied
 too, so every AMI in the RegionMap belongs to the publishing account.
-
-In test mode the AWS calls are skipped and a mock RegionMap is produced so the
-downstream template-generation steps can be validated without incurring copy
-costs.
 """
 import os
 import json
@@ -51,7 +47,6 @@ def get_args(argv=None):
     parser.add_argument('--dest-regions', required=True, help="Comma separated list")
     parser.add_argument('--version', required=True, help="Matlab version for naming")
     parser.add_argument('--refarch-type', required=True, help="Refarch type for naming")
-    parser.add_argument('--test-mode', action='store_true')
     parser.add_argument('--make-public', action='store_true')
     parser.add_argument('--timeout-minutes', type=float, default=45)
     return parser.parse_args(argv)
@@ -94,7 +89,7 @@ def copy_tags(src_ami, version, refarch_type, make_public):
     run_id = os.environ.get('GITHUB_RUN_ID')
     if repo and run_id:
         tags["mw-github-run"] = f"{repo}/{run_id}"
-    # A copy that is not made public is a test copy and can be cleaned up.
+    # A copy that is not made public is a test copy, never reused for a public release.
     if not make_public:
         tags[TEST_TAG] = "true"
     return [{'Key': k, 'Value': v} for k, v in tags.items()]
@@ -197,14 +192,6 @@ def make_image_public(ec2, image):
         )
 
 
-def mock_publish(src_ami, src_region, dest_regions):
-    region_map = base_region_map()
-    for region in dest_regions:
-        ami = src_ami if region == src_region else f"ami-test-{region}"
-        region_map[region] = {"AMI": ami}
-    return region_map, []
-
-
 def publish(src_ami, src_region, dest_regions, version, refarch_type,
             make_public=False, timeout_minutes=45):
     """Copy src_ami into dest_regions and return (region_map, copies)."""
@@ -286,11 +273,6 @@ def main(argv=None):
     if not dest_regions:
         print("::error::No target regions given")
         sys.exit(1)
-
-    if args.test_mode:
-        print("::notice::Running in TEST MODE. No resources will be created.")
-        write_outputs(*mock_publish(args.ami_id, args.src_region, dest_regions))
-        return
 
     # All or nothing: any failure aborts the run so a partial RegionMap is never published.
     try:

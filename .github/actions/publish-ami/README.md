@@ -21,18 +21,7 @@ This action copies a source AMI into a list of target regions, waits until every
 | `mw-github-run` | `<repository>/<run id>` of the workflow run |
 | `mw-release-test` | `true`, only when `make_public` is `false` |
 
-A copy that is not made public is a test copy. A public run never reuses a test copy. `cleanup.py --regions <list> --github-run <repository>/<run id>` deregisters the test copies of one run, deletes their snapshots and checks nothing is left; it never touches resources without `mw-release-test=true`. If the role may not delete them, the copies stay and are listed as a warning. In a workflow, use the `publish-ami/cleanup` action, which runs it for the current run:
-
-```yaml
-- name: Remove Test Copies
-  uses: mathworks-ref-arch/iac-building-blocks/.github/actions/publish-ami/cleanup@experimental
-  with:
-    regions: 'ap-northeast-3'
-```
-
-### Operational Modes
-* **Standard Mode:** Executes boto3 calls against AWS.
-* **Test Mode (`test_mode: true`):** Skips all AWS API calls and generates a mock `RegionMap` (e.g., `ami-test-us-east-2`). This allows for rapid pipeline validation without incurring AWS transfer costs or waiting for snapshot copies.
+A copy that is not made public is a test copy. A public run never reuses a test copy. To delete a run's test copies, find them by the `mw-release-test=true` and `mw-github-run` tags.
 
 ### Inputs & Outputs
 | Input | Required | Description |
@@ -42,7 +31,6 @@ A copy that is not made public is a test copy. A public run never reuses a test 
 | `target_ami_regions` | Yes | Comma-separated list of target regions (e.g., `us-east-1,eu-west-1`). |
 | `matlab_version` | Yes | Target MATLAB version, used for naming and tags. |
 | `refarch_type` | Yes | Architecture type (e.g., `matlab-linux`), used for naming and tags. |
-| `test_mode` | No | Boolean to bypass AWS execution. Defaults to `true`. |
 | `make_public` | No | Make the AMIs in the `RegionMap` and their snapshots public. Defaults to `false` (test copies). |
 | `timeout_minutes` | No | Total time to wait for the copies. Defaults to `45`. |
 | `python_version` | No | Python version for the script. Defaults to `3.11`. |
@@ -62,13 +50,12 @@ A copy that is not made public is a test copy. A public run never reuses a test 
     target_ami_regions: 'us-east-1,eu-west-1,ap-south-1'
     matlab_version: 'R2025a'
     refarch_type: 'matlab-linux'
-    test_mode: false
     make_public: true
 
 ```
 
 ### Tests
-`python -m unittest discover -s .github/actions/publish-ami/tests` (needs `boto3`; AWS calls are stubbed).
+They run on every pull request that changes the action (`test-publish-ami.yml`). To run them locally, from `.github/actions/publish-ami`: `pip install -r tests/requirements.txt`, then `pytest tests/test_*.py`. AWS calls are stubbed.
 
 ----
 

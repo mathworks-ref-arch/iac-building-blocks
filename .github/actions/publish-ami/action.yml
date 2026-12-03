@@ -17,10 +17,6 @@ inputs:
   refarch_type:
     description: 'Used for naming the AMIs'
     required: true
-  test_mode:
-    description: 'If true, skips AWS calls and returns mock data'
-    required: false
-    default: true
   make_public:
     description: 'If true, makes the AMIs in the RegionMap and their snapshots public. If false, the copies are tagged as test copies'
     required: false
@@ -64,15 +60,9 @@ runs:
         INPUT_DEST: ${{ inputs.target_ami_regions }}
         INPUT_VER: ${{ inputs.matlab_version }}
         INPUT_REFARCH_TYPE: ${{ inputs.refarch_type }}
-        INPUT_TEST: ${{ inputs.test_mode }}
         INPUT_PUBLIC: ${{ inputs.make_public }}
         INPUT_TIMEOUT: ${{ inputs.timeout_minutes }}
       run: |
-        # Construct flags for test mode and public copies
-        TEST_FLAG=""
-        if [ "$INPUT_TEST" == "true" ]; then
-          TEST_FLAG="--test-mode"
-        fi
         PUBLIC_FLAG=""
         if [ "$INPUT_PUBLIC" == "true" ]; then
           PUBLIC_FLAG="--make-public"
@@ -85,4 +75,4 @@ runs:
           --version "$INPUT_VER" \
           --refarch-type "$INPUT_REFARCH_TYPE" \
           --timeout-minutes "$INPUT_TIMEOUT" \
-          $TEST_FLAG $PUBLIC_FLAG
+          $PUBLIC_FLAG
