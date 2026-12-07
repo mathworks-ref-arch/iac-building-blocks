@@ -27,6 +27,11 @@ on:
           owns release.
         required: true
         type: boolean
+      mpm_caller_repository:
+        description: 'Official repository identity allowed to receive the public MPM caller marker.'
+        type: string
+        required: false
+        default: ''
       packer_dir:
         description: |
           Relative path to the directory containing Packer build
@@ -79,6 +84,7 @@ jobs:
       matlab_version: ${{ inputs.matlab_version }}
       skip_build: ${{ inputs.skip_build }}
       packer_dir: ${{ inputs.packer_dir }}
+      mpm_caller_repository: ${{ inputs.mpm_caller_repository }}
     secrets: inherit
 
   smoke-test:

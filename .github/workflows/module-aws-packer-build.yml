@@ -4,6 +4,11 @@ name: 'Module: Packer Build (AWS)'
 on:
   workflow_call:
     inputs:
+      mpm_caller_repository:
+        description: 'Official repository identity allowed to receive the public MPM caller marker.'
+        type: string
+        required: false
+        default: ''
       packer_dir:
         type: string
       matlab_version:
@@ -49,6 +54,34 @@ jobs:
           fi
 
       - uses: actions/checkout@v7
+
+      - name: Set public MPM caller
+        if: >-
+          ${{ inputs.skip_build == false &&
+              inputs.mpm_caller_repository != '' &&
+              github.server_url == 'https://github.com' &&
+              github.repository == inputs.mpm_caller_repository }}
+        working-directory: ${{ inputs.packer_dir }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          caller_env='build/config/matlab/.env'
+          if [[ -f "$caller_env" ]]; then
+            source "$caller_env"
+            if [[ -n "${MPM_CALLER:-}" ]]; then
+              mpm_caller_version="${MPM_CALLER##*:}"
+              mpm_caller_base="${MPM_CALLER%:*}"
+              case "$mpm_caller_base" in
+                *:MW_GHA|*:MW_INTERNAL)
+                  mpm_caller_base="${mpm_caller_base%:*}"
+                  ;;
+              esac
+              mpm_pipeline_caller="${mpm_caller_base}:MW_GHA:${mpm_caller_version}"
+              sed -i "s|^MPM_CALLER=.*$|MPM_CALLER=${mpm_pipeline_caller}|" "$caller_env"
+              printf 'MPM caller replacement target: %s\n' "$mpm_pipeline_caller"
+            fi
+          fi
 
       - name: Configure AWS Credentials
         if: inputs.skip_build == false
