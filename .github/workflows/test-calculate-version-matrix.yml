@@ -1,0 +1,26 @@
+# Copyright 2026 The MathWorks, Inc.
+
+name: Version Matrix Script Tests
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - '.github/scripts/**'
+      - '.github/workflows/test-calculate-version-matrix.yml'
+      - '.github/workflows/lambda-test-template.yml'
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/scripts/**'
+      - '.github/workflows/test-calculate-version-matrix.yml'
+      - '.github/workflows/lambda-test-template.yml'
+jobs:
+  test:
+    uses: ./.github/workflows/lambda-test-template.yml
+    with:
+      lambda_name: 'calculate-version-matrix'
+      working_directory: '.github/scripts/'
+      test_file: 'test_*.py'
