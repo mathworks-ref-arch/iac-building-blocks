@@ -90,7 +90,7 @@ jobs:
   smoke-test:
     if: ${{ inputs.skip_test == false }}
     needs: build
-    uses: mathworks-ref-arch/iac-building-blocks/.github/workflows/module-aws-smoke-test.yml@main
+    uses: mathworks-ref-arch/iac-building-blocks/.github/workflows/module-aws-smoke-test.yml@epatel/nlm-license-manager
     with:
       ami_id: ${{ needs.build.outputs.ami_id }}
       refarch_type: ${{ inputs.refarch_type }}
