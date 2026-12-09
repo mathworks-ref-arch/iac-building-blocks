@@ -87,7 +87,7 @@ jobs:
 
       - name: Deploy Infrastructure
         id: deploy
-        timeout-minutes: 20
+        timeout-minutes: ${{ fromJSON(vars.DEPLOY_TIMEOUT_MINUTES || '20') }}
         uses: mathworks-ref-arch/iac-building-blocks/.github/actions/deploy-cfn@epatel/nlm-license-manager
         with:
           compiled_template_file_path: ./${{ env.TEMPLATE_FILENAME }}
@@ -102,7 +102,7 @@ jobs:
 
       - name: Run Smoke Tests
         id: smoke-test
-        timeout-minutes: 10
+        timeout-minutes: ${{ fromJSON(vars.SMOKE_TEST_TIMEOUT_MINUTES || '15') }}
         uses: mathworks-ref-arch/iac-building-blocks/.github/actions/run-smoke-tests@epatel/nlm-license-manager
         with:
           region: ${{ inputs.region }}

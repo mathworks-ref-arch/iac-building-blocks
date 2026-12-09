@@ -61,6 +61,8 @@ jobs:
           TARGET_REGIONS: ${{ vars.TARGET_REGIONS }}
           RELEASE_BUCKET: ${{ vars.RELEASE_BUCKET }}
           RELEASE_ROLE: ${{ secrets.AWS_RELEASE_ROLE }}
+          LICENSE_MANAGER: ${{ secrets.LICENSE_MANAGER }}
+          REFARCH_TYPE: ${{ inputs.refarch_type }}
         run: |
           FAILED=0
           if [ "$SMOKE_TEST_RESULT" != "success" ]; then
@@ -85,6 +87,12 @@ jobs:
           fi
           if [ -z "$RELEASE_ROLE" ]; then
             echo "::error::The AWS_RELEASE_ROLE secret is not set on the calling repository."
+            FAILED=1
+          fi
+          # Without a license manager the licensed smoke tests skip, so they did not run.
+          # The license manager refarch itself has no licensed tests.
+          if [ -z "$LICENSE_MANAGER" ] && [ "$REFARCH_TYPE" != "nlm-linux" ]; then
+            echo "::error::The LICENSE_MANAGER secret is not set on the calling repository, so the licensed smoke tests did not run."
             FAILED=1
           fi
           exit $FAILED

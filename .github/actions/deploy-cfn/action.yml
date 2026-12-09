@@ -135,6 +135,9 @@ runs:
               else . end)
         ' params.json > tmp.json && mv tmp.json params.json
 
+        # Tools print the host on its own (network.lic, license errors), so hide it like the secret.
+        if [ -n "$LICENSE_MANAGER" ]; then echo "::add-mask::${LICENSE_MANAGER#*@}"; fi
+
         # The license manager, only when configured and declared by the template.
         jq --arg lm "$LICENSE_MANAGER" --slurpfile tmpl "$TEMPLATE_FILE" '
           if $lm != "" and ($tmpl[0].Parameters // {} | has("LicenseManager"))
