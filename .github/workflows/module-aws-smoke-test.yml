@@ -34,6 +34,12 @@ on:
           produced are skipped.
         type: boolean
         default: false
+      fail_on_license_outage:
+        description: |
+          True when the run publishes a release, so the licensed tests fail
+          instead of skipping when the license manager is unavailable.
+        type: boolean
+        default: false
 
 env:
   METATEMPLATE_PATH: "./${{ inputs.metatemplate_file_path }}"
@@ -92,6 +98,7 @@ jobs:
           subnet_id: ${{ secrets.TEST_SUBNET_ID }}
           key_pair_name: ${{ vars.EC2_KEY_NAME }}
           template_staging_bucket: ${{ vars.TEMPLATE_STAGING_BUCKET }}
+          license_manager: ${{ secrets.LICENSE_MANAGER }}
 
       - name: Run Smoke Tests
         id: smoke-test
@@ -100,10 +107,10 @@ jobs:
         with:
           region: ${{ inputs.region }}
           stack_name: ${{ env.STACK_NAME }}
-          matlab_license_string: ${{ secrets.MATLAB_LICENSE_STRING }}
           python_version: ${{ vars.PYTHON_VERSION || '3.11' }}
           mock_build: ${{ inputs.mock_build }}
           ami_id: ${{ inputs.ami_id }}
+          fail_on_license_outage: ${{ inputs.fail_on_license_outage }}
 
       - name: Cleanup
         if: always()

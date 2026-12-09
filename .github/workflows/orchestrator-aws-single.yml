@@ -99,6 +99,7 @@ jobs:
       metatemplate_file_path: ${{ inputs.metatemplate_file_path }}
       lambda_injections: ${{ inputs.lambda_injections }}
       mock_build: ${{ inputs.skip_build }}
+      fail_on_license_outage: ${{ inputs.is_supplementary_build == false }}
     secrets: inherit
 
   release:
