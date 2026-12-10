@@ -106,7 +106,7 @@ jobs:
     # Not skipped silently when the smoke test is skipped: the release module fails on it instead.
     if: ${{ !cancelled() && inputs.is_supplementary_build == false && needs.build.result == 'success' }}
     needs: [build, smoke-test]
-    uses: mathworks-ref-arch/iac-building-blocks/.github/workflows/module-aws-release.yml@main
+    uses: mathworks-ref-arch/iac-building-blocks/.github/workflows/module-aws-release.yml@epatel/nlm-license-manager
     with:
       ami_id: ${{ needs.build.outputs.ami_id }}
       refarch_type: ${{ inputs.refarch_type }}
