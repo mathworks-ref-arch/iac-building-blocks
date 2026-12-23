@@ -19,7 +19,6 @@ This action executes pytest-based end-to-end smoke tests against a live CloudFor
 | `stack_name` | Yes | Name of the deployed CloudFormation stack to test against. |
 | `mock_build` | No | `true` when the AMI came from a previous release rather than from the build in the calling workflow run. Passed to the tests as `MOCK_BUILD`. Default `false`. |
 | `ami_id` | No | AMI the stack was deployed with. Passed to the tests as `EXPECTED_AMI_ID`, so they can check the instances run it. |
-| `fail_on_license_outage` | No | `true` to fail the licensed tests, instead of skipping them, when the license manager is unavailable. Passed to the tests as `FAIL_ON_LICENSE_OUTAGE`. Default `false`. |
 
 ### Example Usage
 

@@ -24,10 +24,6 @@ inputs:
     description: 'AMI the stack was deployed with, passed to the tests as EXPECTED_AMI_ID'
     required: false
     default: ''
-  fail_on_license_outage:
-    description: 'True to fail the licensed tests, instead of skipping them, when the license manager is unavailable. Passed to the tests as FAIL_ON_LICENSE_OUTAGE'
-    required: false
-    default: 'false'
 
 runs:
   using: "composite"
@@ -61,7 +57,6 @@ runs:
       env:
         MOCK_BUILD: ${{ inputs.mock_build }}
         EXPECTED_AMI_ID: ${{ inputs.ami_id }}
-        FAIL_ON_LICENSE_OUTAGE: ${{ inputs.fail_on_license_outage }}
       run: |
         pytest tests/e2e \
           --stack-name="${{ inputs.stack_name }}" \
