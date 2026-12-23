@@ -9,9 +9,6 @@ inputs:
   stack_name:
     description: 'Name of the deployed CloudFormation stack to test against'
     required: true
-  matlab_license_string:
-    description: 'MATLAB license string for product activation during tests'
-    required: true
   python_version:
     description: 'Python version to set up for running the tests'
     required: false
@@ -58,7 +55,6 @@ runs:
       id: run-tests
       shell: bash
       env:
-        MATLAB_LICENSE_STRING: ${{ inputs.matlab_license_string }}
         MOCK_BUILD: ${{ inputs.mock_build }}
         EXPECTED_AMI_ID: ${{ inputs.ami_id }}
       run: |

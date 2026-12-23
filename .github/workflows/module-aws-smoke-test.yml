@@ -81,7 +81,7 @@ jobs:
 
       - name: Deploy Infrastructure
         id: deploy
-        timeout-minutes: 20
+        timeout-minutes: ${{ fromJSON(vars.DEPLOY_TIMEOUT_MINUTES || '20') }}
         uses: mathworks-ref-arch/iac-building-blocks/.github/actions/deploy-cfn@main
         with:
           compiled_template_file_path: ./${{ env.TEMPLATE_FILENAME }}
@@ -92,15 +92,15 @@ jobs:
           subnet_id: ${{ secrets.TEST_SUBNET_ID }}
           key_pair_name: ${{ vars.EC2_KEY_NAME }}
           template_staging_bucket: ${{ vars.TEMPLATE_STAGING_BUCKET }}
+          license_manager: ${{ secrets.LICENSE_MANAGER }}
 
       - name: Run Smoke Tests
         id: smoke-test
-        timeout-minutes: 10
+        timeout-minutes: ${{ fromJSON(vars.SMOKE_TEST_TIMEOUT_MINUTES || '15') }}
         uses: mathworks-ref-arch/iac-building-blocks/.github/actions/run-smoke-tests@main
         with:
           region: ${{ inputs.region }}
           stack_name: ${{ env.STACK_NAME }}
-          matlab_license_string: ${{ secrets.MATLAB_LICENSE_STRING }}
           python_version: ${{ vars.PYTHON_VERSION || '3.11' }}
           mock_build: ${{ inputs.mock_build }}
           ami_id: ${{ inputs.ami_id }}

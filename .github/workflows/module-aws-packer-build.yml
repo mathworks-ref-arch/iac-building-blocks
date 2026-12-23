@@ -25,6 +25,8 @@ on:
         description: "The region where the AMI was built"
         value: ${{ jobs.build.outputs.region }}
 env:
+    # Frozen after the HashiCorp CI/CD security incident of December 2026 (HCSEC-2026-64): do not raise this default,
+    # or set a newer PACKER_VERSION repository variable, until HashiCorp confirms the exposed credentials are rotated.
     PACKER_VERSION: ${{ vars.PACKER_VERSION || '1.15.4' }}
     PACKER_MANIFEST_FILENAME: "${{ inputs.matlab_version }}-manifest.json"
     PACKER_LOG_FILENAME: "${{ inputs.matlab_version }}-packer-build.log"
@@ -93,7 +95,9 @@ jobs:
 
       - name: Setup Packer
         if: inputs.skip_build == false
-        uses: hashicorp/setup-packer@v3
+        # Pinned to a commit that predates the HashiCorp CI/CD security incident of December 2026 (HCSEC-2026-64).
+        # Do not move back to a tag until HashiCorp confirms that the exposed release-signing credentials are rotated.
+        uses: hashicorp/setup-packer@ce93c3c08a6c2ff2275bf4b54ff0d9a75f6c9789 # v3.4.0 (released 23 Jun 2026)
         with:
           version: ${{ env.PACKER_VERSION }}
 
